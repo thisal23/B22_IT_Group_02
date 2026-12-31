@@ -3,6 +3,7 @@ package group02.m06.pages;
 import group02.common.Config;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -22,6 +23,8 @@ abstract class BasePage {
     BasePage(WebDriver driver) {
         this.driver = driver;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(Config.timeoutSeconds()));
+        // Lists are rebuilt after every search, so an element read mid-refresh can go stale: try again.
+        this.wait.ignoring(StaleElementReferenceException.class);
     }
 
     protected void openPath(String path) {
