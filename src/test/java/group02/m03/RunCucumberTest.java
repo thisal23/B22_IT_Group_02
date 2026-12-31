@@ -1,4 +1,4 @@
-package plant;
+package group02.m03;
 
 import org.junit.platform.suite.api.ConfigurationParameter;
 import org.junit.platform.suite.api.IncludeEngines;
@@ -10,6 +10,6 @@ import static io.cucumber.junit.platform.engine.Constants.GLUE_PROPERTY_NAME;
 @Suite
 @IncludeEngines("cucumber")
 @SelectClasspathResource("features")
-@ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "plant")
+@ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "group02.m03")
 public class RunCucumberTest {
 }

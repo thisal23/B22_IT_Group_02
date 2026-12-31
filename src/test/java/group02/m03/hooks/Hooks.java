@@ -1,5 +1,8 @@
-package plant.hooks;
+package group02.m03.hooks;
 
+import group02.m03.Config;
+import group02.m03.TestContext;
+import group02.m03.api.PlantApi;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;
@@ -8,20 +11,25 @@ import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
-import plant.Config;
-import plant.TestContext;
 
 import java.time.Duration;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class Hooks {
 
     private final TestContext context;
+    private final PlantApi api = new PlantApi();
 
     public Hooks(TestContext context) {
         this.context = context;
     }
 
-    @Before("@ui")
+    @Before(order = 0)
+    public void startScenario() {
+        context.prefix = randomPrefix();
+    }
+
+    @Before(value = "@ui", order = 10)
     public void openBrowser() {
         ChromeOptions options = new ChromeOptions();
         if (Config.headless()) {
@@ -33,7 +41,12 @@ public class Hooks {
         context.driver = driver;
     }
 
-    @After("@ui")
+    @After(order = 20)
+    public void removeCreatedData() {
+        api.removeCreated(context);
+    }
+
+    @After(value = "@ui", order = 10)
     public void closeBrowser(Scenario scenario) {
         WebDriver driver = context.driver;
         if (driver == null) {
@@ -44,5 +57,14 @@ public class Hooks {
             scenario.attach(png, "image/png", "failure");
         }
         driver.quit();
+    }
+
+    private String randomPrefix() {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        char[] letters = new char[3];
+        for (int i = 0; i < letters.length; i++) {
+            letters[i] = (char) ('a' + random.nextInt(26));
+        }
+        return new String(letters);
     }
 }
