@@ -43,7 +43,7 @@ How it is built:
   clients (`api/`) talk to the app. Locators are private, page methods are user actions, and waits live inside
   the pages. There are no assertions in pages or clients.
 - **Own test data (Week 10).** There is no reset endpoint, so each scenario creates its own categories and plants
-  through the Admin API. Their names end in a random 3-letter code, like `Boston Fern qkt`. A scenario that needs
+  through the Admin API. Their names end in a random code of letter, digit, letter, like `Boston Fern k7q`. The digit stops the code matching part of a normal word. A scenario that needs
   "exactly 14 plants" searches for its own code first. Nothing created by other members is ever deleted.
 - **Shared state.** Each scenario gets one `M06Context` from PicoContainer. There are no static fields.
 - **Data-driven tests.** Scenario Outlines cover search, filter, sort, paging, quantity rules and the BUG-M06-003 totals.

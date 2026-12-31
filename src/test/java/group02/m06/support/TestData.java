@@ -10,7 +10,7 @@ import java.util.Map;
  * clash with other members' data or with an earlier run (Week 10: independent, repeatable).
  *
  * The feature files use plain names such as "Boston Fern". The real record is
- * "Boston Fern qkt" (plant) or "Indoorqkt" (category, 3-10 characters).
+ * "Boston Fern k7q" (plant) or "Indoork7q" (category, 3-10 characters).
  */
 public class TestData {
 
@@ -20,12 +20,12 @@ public class TestData {
     private final Map<String, Integer> categoryIds = new LinkedHashMap<>();
     private final Map<String, Integer> plantIds = new LinkedHashMap<>();
 
+    /**
+     * Letter, digit, letter, e.g. "k7q". The digit matters: a code of 3 letters can sit inside
+     * a normal word ("den" in "Gardenia"), and then a search for it finds other people's plants.
+     */
     public static String newCode() {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < 3; i++) {
-            sb.append((char) ('a' + RANDOM.nextInt(26)));
-        }
-        return sb.toString();
+        return "" + (char) ('a' + RANDOM.nextInt(26)) + RANDOM.nextInt(10) + (char) ('a' + RANDOM.nextInt(26));
     }
 
     /** Used only when a generated category name already exists. */
@@ -70,7 +70,7 @@ public class TestData {
         return text.replace("{code}", code).replace("{CODE}", code.toUpperCase());
     }
 
-    /** Turns "Boston Fern qkt" back into "Boston Fern" for readable comparisons. */
+    /** Turns "Boston Fern k7q" back into "Boston Fern" for readable comparisons. */
     public String plainName(String realName) {
         String suffix = " " + code;
         return realName.endsWith(suffix) ? realName.substring(0, realName.length() - suffix.length()) : realName;
