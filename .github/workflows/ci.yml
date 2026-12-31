@@ -1,0 +1,28 @@
+# Runs on every pull request and on every push to main.
+# It needs no app and no database: it checks that the tests compile and that every
+# Gherkin step has a step definition (Cucumber dry run). Full runs stay on our laptops,
+# because the app jar and MySQL are not in the repo.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Compile the tests
+        run: mvn -B -q test-compile
+
+      - name: Cucumber dry run (every step has code)
+        run: mvn -B test -Dcucumber.execution.dry-run=true
