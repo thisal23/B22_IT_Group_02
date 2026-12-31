@@ -46,8 +46,8 @@ public class CatalogApiSteps {
 
     @When("a Guest searches the plant list for {string}")
     public void search(String text) {
-        lastSearch = text;
-        ctx.response = apis.catalog.plants(Map.of("search", text, "size", 100));
+        lastSearch = ctx.data.withCode(text);
+        ctx.response = apis.catalog.plants(Map.of("search", lastSearch, "size", 100));
     }
 
     @When("a Guest filters the plant list by the category {string}")

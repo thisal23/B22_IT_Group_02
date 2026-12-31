@@ -3,7 +3,8 @@ Feature: Plant Catalog and Plant Details API (Guest)
   Member 06 API test cases M06-API-01 to M06-API-09 (SRS v2.2 sections 4.6, 4.8, 7.3 and 7.4).
   Every scenario creates its own plants through the Admin API, with a short random code in the
   names, because the application has no reset endpoint. Searching for that code keeps other
-  members' data out of the counts.
+  members' data out of the counts. In a search text, {code} is this scenario's code and {CODE}
+  is the same code in capitals.
 
   @M06-API-01
   Scenario: Verify Guest receives 12 plants sorted by name A to Z with two-decimal prices when requesting the plant list with no parameters
@@ -43,11 +44,11 @@ Feature: Plant Catalog and Plant Details API (Guest)
     And <result>
 
     Examples:
-      | search | result                                                            |
-      | FERN   | the results include "Boston Fern" but not "Areca Palm"            |
-      | pal    | the results include "Areca Palm" but not "Boston Fern"            |
-      | zzz    | the results are empty                                             |
-      | %      | the results are empty                                             |
+      | search      | result                                                 |
+      | FERN {CODE} | the results include "Boston Fern" but not "Areca Palm" |
+      | palm {code} | the results include "Areca Palm" but not "Boston Fern" |
+      | zzz         | the results are empty                                  |
+      | %           | the results are empty                                  |
 
   @M06-API-04
   Scenario Outline: Verify Guest gets only the matching plants when filtering the plant list by a sub-category or a main category
