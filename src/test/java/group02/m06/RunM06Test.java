@@ -18,6 +18,6 @@ import static io.cucumber.junit.platform.engine.Constants.PLUGIN_PROPERTY_NAME;
 @SelectClasspathResource("features/m06")
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "group02.m06")
 @ConfigurationParameter(key = PLUGIN_PROPERTY_NAME,
-        value = "pretty, summary, html:target/m06/cucumber-report.html, json:target/m06/cucumber-report.json")
+        value = "pretty, summary, html:target/m06/cucumber-report.html, json:target/m06/cucumber-report.json, io.qameta.allure.cucumber7jvm.AllureCucumber7Jvm")
 public class RunM06Test {
 }
