@@ -2,6 +2,7 @@ package group02.m03.steps;
 
 import group02.m03.TestContext;
 import group02.m03.api.PlantApi;
+import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;
 import io.cucumber.java.en.When;
 import org.openqa.selenium.OutputType;
@@ -17,8 +18,15 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 public class PlantUiCaseSteps {
 
+    private Scenario scenario;
+
+    @Before
+    public void keepScenario(Scenario scenario) {
+        this.scenario = scenario;
+    }
+
     @When("I execute UI case {string}")
-    public void executeUiCase(String caseId, Scenario scenario) {
+    public void executeUiCase(String caseId) {
         TestContext context = new TestContext();
         context.prefix = prefix();
         context.driver = newDriver();

@@ -35,7 +35,7 @@ Feature: Plant management pages
     When I execute UI case "PM-UI-08"
 
   @M03-UI-09
-  @known @BUG-M03-001
+  @known @BUG-M03-001 @issue-20
   Scenario: PM-UI-09 Verify the price is accepted at boundary values and trailing zeros and rejected above the maximum or with more than 2 decimals
     When I execute UI case "PM-UI-09"
 

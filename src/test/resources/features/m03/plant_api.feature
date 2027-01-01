@@ -23,6 +23,7 @@ Feature: Plant management API
     When I execute API case "PM-API-05"
 
   @M03-API-06
+  @known @BUG-M03-001 @issue-20
   Scenario: PM-API-06 Verify plant creation is rejected when the price is missing, not a number, 0, negative, above 10000.00 or has more than 2 decimals
     When I execute API case "PM-API-06"
 

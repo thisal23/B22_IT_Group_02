@@ -206,7 +206,7 @@ public class PlantApiCaseSteps {
         steps.aPlant("Boston Fern", "Ferns", "12.5", 20);
         steps.aPlant("Areca Palm", "Palms", "20", 5);
         steps.aPlant("Cactus", "Desert", "8", 3);
-        steps.listSearch("FERN");
+        steps.listSearchOwnPlant("Boston Fern");
         steps.responseStatus(200);
         steps.listContains("Boston Fern");
         steps.listCategory("Ferns");

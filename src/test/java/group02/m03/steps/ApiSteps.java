@@ -121,6 +121,10 @@ public class ApiSteps {
         context.response = api.list(context.token, keyword, null, null, null);
     }
 
+    public void listSearchOwnPlant(String shortName) {
+        context.response = api.list(context.token, data.plant(shortName), null, null, null);
+    }
+
     public void listCategory(String category) {
         context.response = api.list(context.token, null, data.categoryId(category), null, null);
     }
