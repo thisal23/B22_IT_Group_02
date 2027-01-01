@@ -82,6 +82,16 @@ public class PlantListPage {
         return headers;
     }
 
+    /** Waits up to 8 seconds for the list to show this many rows, then returns the count it has. */
+    public int waitForRowCount(int expected) {
+        try {
+            wait.until(d -> rowCount() == expected);
+        } catch (org.openqa.selenium.TimeoutException ignored) {
+            // the caller asserts on the returned count
+        }
+        return rowCount();
+    }
+
     public int rowCount() {
         return driver.findElements(By.cssSelector("table tbody tr")).size();
     }
@@ -99,11 +109,11 @@ public class PlantListPage {
     }
 
     public String rowText(String plantName) {
-        return row(plantName).getText();
+        return retryStale(() -> row(plantName).getText());
     }
 
     public String categoryCell(String plantName) {
-        return row(plantName).findElements(By.tagName("td")).get(columnIndex("Category")).getText();
+        return retryStale(() -> row(plantName).findElements(By.tagName("td")).get(columnIndex("Category")).getText());
     }
 
     public String secondaryCategoryColor(String plantName) {
@@ -116,8 +126,8 @@ public class PlantListPage {
     }
 
     public boolean hasAction(String plantName, String action) {
-        return !row(plantName).findElements(By.xpath(
-                ".//a[normalize-space()='" + action + "'] | .//button[normalize-space()='" + action + "']")).isEmpty();
+        return retryStale(() -> !row(plantName).findElements(By.xpath(
+                ".//a[normalize-space()='" + action + "'] | .//button[normalize-space()='" + action + "']")).isEmpty());
     }
 
     public boolean hasAddPlant() {
@@ -126,8 +136,18 @@ public class PlantListPage {
     }
 
     public void clickHeader(String name) {
-        header(name).click();
+        String before = driver.getCurrentUrl();
+        WebElement cell = header(name);
+        // the sort control is the button inside the header cell; columns that cannot be sorted have no button
+        List<WebElement> buttons = cell.findElements(By.tagName("button"));
+        (buttons.isEmpty() ? cell : buttons.get(0)).click();
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("table")));
+        try {
+            // a sortable header changes the address; give the page time to apply the sort before the next step
+            new WebDriverWait(driver, Duration.ofSeconds(3)).until(d -> !d.getCurrentUrl().equals(before));
+        } catch (org.openqa.selenium.TimeoutException ignored) {
+            // columns that cannot be sorted leave the address unchanged
+        }
     }
 
     public String headerState(String name) {
@@ -154,9 +174,22 @@ public class PlantListPage {
         return driver.findElement(By.tagName("body")).getText();
     }
 
+    /** Waits up to 8 seconds for the text to appear, then returns the page text for the assertion. */
+    public String waitForPageText(String expected) {
+        try {
+            wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), expected));
+        } catch (org.openqa.selenium.TimeoutException ignored) {
+            // the caller asserts on the returned text and reports it
+        }
+        return pageText();
+    }
+
     public void startDelete(String plantName) {
-        row(plantName).findElement(By.xpath(
-                ".//a[normalize-space()='Delete'] | .//button[normalize-space()='Delete']")).click();
+        retryStale(() -> {
+            row(plantName).findElement(By.xpath(
+                    ".//a[normalize-space()='Delete'] | .//button[normalize-space()='Delete']")).click();
+            return null;
+        });
         wait.until(ExpectedConditions.or(
                 ExpectedConditions.visibilityOfElementLocated(By.cssSelector("[role='dialog'], [role='alertdialog']")),
                 ExpectedConditions.visibilityOfElementLocated(
@@ -217,6 +250,19 @@ public class PlantListPage {
             throw new IllegalStateException("Could not find the " + label + " button");
         }
         last.click();
+    }
+
+    /** The list redraws after a search or a page change, so an element found a moment ago can go stale: find it again. */
+    private <T> T retryStale(java.util.function.Supplier<T> action) {
+        for (int attempt = 1; ; attempt++) {
+            try {
+                return action.get();
+            } catch (org.openqa.selenium.StaleElementReferenceException e) {
+                if (attempt == 3) {
+                    throw e;
+                }
+            }
+        }
     }
 
     private WebElement row(String plantName) {

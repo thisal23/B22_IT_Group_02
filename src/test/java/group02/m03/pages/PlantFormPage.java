@@ -118,7 +118,8 @@ public class PlantFormPage {
     }
 
     public boolean formVisible() {
-        return !driver.findElements(By.xpath("//label[contains(.,'Plant Name')]")).isEmpty();
+        return driver.findElements(By.xpath("//label[contains(.,'Plant Name')]")).stream()
+                .anyMatch(org.openqa.selenium.WebElement::isDisplayed);
     }
 
     public String pageText() {

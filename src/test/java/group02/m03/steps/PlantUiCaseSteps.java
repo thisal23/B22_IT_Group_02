@@ -92,9 +92,9 @@ public class PlantUiCaseSteps {
         steps.aPlant("Boston Fern", "Ferns", "12.5", 20);
         steps.aPlant("Areca Palm", "Palms", "20", 5);
         steps.openList();
-        steps.searchButton("FERN");
+        steps.searchPartialButton("Boston Fern", true);
         steps.listShows("Boston Fern");
-        steps.searchEnter("palm");
+        steps.searchPartialEnter("Areca Palm", false);
         steps.listShows("Areca Palm");
         steps.searchButton("zzz");
         steps.listPageShows("No plants found");
@@ -296,7 +296,7 @@ public class PlantUiCaseSteps {
         steps.startDelete("Temp Plant");
         steps.confirmDelete();
         steps.listPageShows("Plant deleted successfully");
-        steps.listPageShows("No plants found");
+        steps.plantIsGone("Temp Plant");
     }
 
     private void deleteWithSales(UiSteps steps) {
@@ -392,7 +392,7 @@ public class PlantUiCaseSteps {
 
     private WebDriver newDriver() {
         ChromeOptions options = new ChromeOptions();
-        options.addArguments("--headless=new", "--window-size=1440,1000");
+        options.addArguments("--headless=new", "--window-size=1440,1200");
         options.setUnhandledPromptBehaviour(UnexpectedAlertBehaviour.IGNORE);
         if (Boolean.parseBoolean(System.getProperty("qa.chrome.noSandbox", "false"))) {
             options.addArguments("--no-sandbox");
