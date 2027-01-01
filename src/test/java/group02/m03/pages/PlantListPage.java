@@ -97,15 +97,17 @@ public class PlantListPage {
     }
 
     public List<String> column(String header) {
-        int index = columnIndex(header);
-        List<String> values = new ArrayList<>();
-        for (WebElement row : driver.findElements(By.cssSelector("table tbody tr"))) {
-            List<WebElement> cells = row.findElements(By.tagName("td"));
-            if (cells.size() > index) {
-                values.add(cells.get(index).getText().trim());
+        return retryStale(() -> {
+            int index = columnIndex(header);
+            List<String> values = new ArrayList<>();
+            for (WebElement row : driver.findElements(By.cssSelector("table tbody tr"))) {
+                List<WebElement> cells = row.findElements(By.tagName("td"));
+                if (cells.size() > index) {
+                    values.add(cells.get(index).getText().trim());
+                }
             }
-        }
-        return values;
+            return values;
+        });
     }
 
     public String rowText(String plantName) {
@@ -137,10 +139,13 @@ public class PlantListPage {
 
     public void clickHeader(String name) {
         String before = driver.getCurrentUrl();
-        WebElement cell = header(name);
-        // the sort control is the button inside the header cell; columns that cannot be sorted have no button
-        List<WebElement> buttons = cell.findElements(By.tagName("button"));
-        (buttons.isEmpty() ? cell : buttons.get(0)).click();
+        retryStale(() -> {
+            WebElement cell = header(name);
+            // the sort control is the button inside the header cell; columns that cannot be sorted have no button
+            List<WebElement> buttons = cell.findElements(By.tagName("button"));
+            (buttons.isEmpty() ? cell : buttons.get(0)).click();
+            return null;
+        });
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("table")));
         try {
             // a sortable header changes the address; give the page time to apply the sort before the next step
@@ -151,15 +156,20 @@ public class PlantListPage {
     }
 
     public String headerState(String name) {
-        WebElement header = header(name);
-        String aria = header.getAttribute("aria-sort");
-        String css = header.getAttribute("class");
-        return (aria == null ? "" : aria) + " " + (css == null ? "" : css) + " " + header.getText();
+        return retryStale(() -> {
+            WebElement header = header(name);
+            String aria = header.getAttribute("aria-sort");
+            String css = header.getAttribute("class");
+            return (aria == null ? "" : aria) + " " + (css == null ? "" : css) + " " + header.getText();
+        });
     }
 
     public void openPage(String pageNumber) {
-        wait.until(ExpectedConditions.elementToBeClickable(
-                By.xpath("//a[normalize-space()='" + pageNumber + "'] | //button[normalize-space()='" + pageNumber + "']"))).click();
+        retryStale(() -> {
+            wait.until(ExpectedConditions.elementToBeClickable(
+                    By.xpath("//a[normalize-space()='" + pageNumber + "'] | //button[normalize-space()='" + pageNumber + "']"))).click();
+            return null;
+        });
         wait.until(ExpectedConditions.or(
                 ExpectedConditions.urlContains("page=" + pageNumber),
                 ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), "Showing " + startOf(pageNumber))));

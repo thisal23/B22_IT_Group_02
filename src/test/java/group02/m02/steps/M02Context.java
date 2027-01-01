@@ -88,14 +88,22 @@ public class M02Context {
 
     /** Retries a check until it passes or the timeout ends. Replaces Thread.sleep. */
     public void eventually(Runnable check) {
-        new FluentWait<>(driver())
-                .withTimeout(Duration.ofSeconds(Long.parseLong(M02Config.get("timeout.seconds"))))
-                .pollingEvery(Duration.ofMillis(250))
-                .ignoring(AssertionError.class)
-                .ignoring(StaleElementReferenceException.class)
-                .until(d -> {
-                    check.run();
-                    return true;
-                });
+        try {
+            new FluentWait<>(driver())
+                    .withTimeout(Duration.ofSeconds(Long.parseLong(M02Config.get("timeout.seconds"))))
+                    .pollingEvery(Duration.ofMillis(250))
+                    .ignoring(AssertionError.class)
+                    .ignoring(StaleElementReferenceException.class)
+                    .until(d -> {
+                        check.run();
+                        return true;
+                    });
+        } catch (org.openqa.selenium.TimeoutException timeout) {
+            // report the check that kept failing (a failed test), not the wait that ran out (a broken test)
+            if (timeout.getCause() instanceof AssertionError failed) {
+                throw failed;
+            }
+            throw timeout;
+        }
     }
 }

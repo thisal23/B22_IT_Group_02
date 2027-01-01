@@ -133,30 +133,46 @@ public class AdminUiCaseSteps {
     }
 
     private void plantCategoryFilterShowsMatchingPlants() {
-        driver.get(TestConfig.baseUrl() + "/admin/plants");
-        waitForBody("Search by name");
-        new Select(driver.findElement(By.cssSelector("select"))).selectByVisibleText("Shrubs");
-        driver.findElement(By.xpath("//button[normalize-space(.)='Search']")).click();
-        List<String> displayedCategories = wait.until(d -> {
-            if (!d.getCurrentUrl().contains("categoryId=")) {
-                return null;
-            }
-            try {
-                List<WebElement> rows = d.findElements(By.cssSelector("tbody tr"));
-                if (rows.isEmpty()) {
+        // own category and plant, so the case does not depend on sample data being in the database
+        String token = ApiSupport.adminToken();
+        String code = randomLetters(5);
+        String subName = "Ms" + code;
+        long mainId = -1;
+        long subId = -1;
+        long plantId = -1;
+        try {
+            mainId = createCategory(token, "Mm" + code, null);
+            subId = createCategory(token, subName, mainId);
+            plantId = createPlant(token, "M05 plant " + code, subId);
+            driver.get(TestConfig.baseUrl() + "/admin/plants");
+            waitForBody("Search by name");
+            new Select(driver.findElement(By.cssSelector("select"))).selectByVisibleText(subName);
+            driver.findElement(By.xpath("//button[normalize-space(.)='Search']")).click();
+            List<String> displayedCategories = wait.until(d -> {
+                if (!d.getCurrentUrl().contains("categoryId=")) {
                     return null;
                 }
-                List<String> categories = new ArrayList<>();
-                for (WebElement row : rows) {
-                    categories.add(row.findElement(By.xpath("./td[2]")).getText());
+                try {
+                    List<WebElement> rows = d.findElements(By.cssSelector("tbody tr"));
+                    if (rows.isEmpty()) {
+                        return null;
+                    }
+                    List<String> categories = new ArrayList<>();
+                    for (WebElement row : rows) {
+                        categories.add(row.findElement(By.xpath("./td[2]")).getText());
+                    }
+                    return categories.stream().allMatch(category -> category.contains(subName))
+                            ? categories : null;
+                } catch (StaleElementReferenceException ignored) {
+                    return null;
                 }
-                return categories.stream().allMatch(category -> category.contains("Shrubs"))
-                        ? categories : null;
-            } catch (StaleElementReferenceException ignored) {
-                return null;
-            }
-        });
-        assertFalse(displayedCategories.isEmpty(), "Shrubs category should return plants");
+            });
+            assertFalse(displayedCategories.isEmpty(), subName + " category should return plants");
+        } finally {
+            deleteQuietly(token, "/api/admin/plants/", plantId);
+            deleteQuietly(token, "/api/admin/categories/", subId);
+            deleteQuietly(token, "/api/admin/categories/", mainId);
+        }
     }
 
     private void salesCardHasFormattedTotals() {
@@ -320,21 +336,25 @@ public class AdminUiCaseSteps {
     }
 
     private void searchNeedsSubmitAndMatchesEmail() {
+        // two own users with an email domain only this run uses, so the case does not depend on sample users
+        String emailPart = "@mail" + randomLetters(4);
+        String first = createOwnClient(emailPart + ".test");
+        String second = createOwnClient(emailPart + ".test");
         driver.get(TestConfig.baseUrl() + "/admin/users");
         waitForBody("Search");
         WebElement search = driver.findElement(By.cssSelector("input[type='search'], input[placeholder*='username']"));
         assertTrue(search.getAttribute("placeholder").contains("Username or email"));
-        search.sendKeys("NIMAL");
+        search.sendKeys(first.toUpperCase());
         driver.findElement(By.xpath("//button[normalize-space(.)='Search']")).click();
-        waitForBody("nimal_01");
-        assertTrue(bodyText().contains("nimal_01"));
+        waitForBody(first);
+        assertTrue(bodyText().contains(first));
         search = driver.findElement(By.cssSelector("input[type='search'], input[placeholder*='username']"));
         search.clear();
-        search.sendKeys("@mail");
+        search.sendKeys(emailPart);
         driver.findElement(By.xpath("//button[normalize-space(.)='Search']")).click();
         wait.until(d -> d.getCurrentUrl().contains("mail")
                 && d.findElements(By.cssSelector("tbody tr")).size() > 1);
-        assertAllSearchPagesMatchEmail("@mail");
+        assertAllSearchPagesMatchEmail(emailPart, List.of(first, second));
         search = driver.findElement(By.cssSelector("input[type='search'], input[placeholder*='username']"));
         search.clear();
         search.sendKeys("zzz");
@@ -424,8 +444,7 @@ public class AdminUiCaseSteps {
         try {
             driver.get(TestConfig.baseUrl() + "/admin/users");
             searchForUser(driver, username);
-            driver.findElement(By.xpath("//tr[.//*[normalize-space()='" + username
-                    + "']]//button[contains(.,'Deactivate')]")).click();
+            clickUserButton(driver, username, "Deactivate");
             String dialogText = "";
             List<WebElement> dialogs = waitForConfirmationDialog(driver);
             if (dialogs.isEmpty()) {
@@ -458,9 +477,12 @@ public class AdminUiCaseSteps {
     }
 
     private void activatingUserUpdatesDashboard() {
-        Map<String, Object> user = findUserWithStatus("INACTIVE");
-        String username = String.valueOf(user.get("username"));
-        long id = ((Number) user.get("id")).longValue();
+        // own user, made inactive here, so the case does not depend on an inactive sample user
+        String username = createOwnClient("@mail.test");
+        long id = ((Number) findUser(username).get("id")).longValue();
+        var deactivated = ApiSupport.request("PATCH", "/api/admin/users/" + id + "/deactivate",
+                ApiSupport.adminToken(), null, null);
+        assertEquals(200, deactivated.statusCode(), "Could not make the test user inactive: " + deactivated.asString());
         Map<String, Object> before = adminGet("/api/admin/dashboard/summary").jsonPath().getMap("data.users");
         try {
             driver.get(TestConfig.baseUrl() + "/admin/users");
@@ -512,23 +534,19 @@ public class AdminUiCaseSteps {
             secondBrowser.get(TestConfig.baseUrl() + "/admin/users");
             searchForUser(secondBrowser, username);
 
-            driver.findElement(By.xpath("//tr[.//*[normalize-space()='" + username
-                    + "']]//button[contains(.,'Deactivate')]")).click();
+            clickUserButton(driver, username, "Deactivate");
             handleConfirmationIfPresent(driver, true);
             wait.until(d -> findUser(username).get("status").equals("INACTIVE"));
 
-            secondBrowser.findElement(By.xpath("//tr[.//*[normalize-space()='" + username
-                    + "']]//button[contains(.,'Deactivate')]")).click();
+            clickUserButton(secondBrowser, username, "Deactivate");
             handleConfirmationIfPresent(secondBrowser, true);
             waitForBody(secondBrowser, "User is already inactive");
 
             driver.get(TestConfig.baseUrl() + "/admin/users");
             searchForUser(driver, username);
-            driver.findElement(By.xpath("//tr[.//*[normalize-space()='" + username
-                    + "']]//button[contains(.,'Activate')]")).click();
+            clickUserButton(driver, username, "Activate");
             wait.until(d -> findUser(username).get("status").equals("ACTIVE"));
-            secondBrowser.findElement(By.xpath("//tr[.//*[normalize-space()='" + username
-                    + "']]//button[contains(.,'Activate')]")).click();
+            clickUserButton(secondBrowser, username, "Activate");
             waitForBody(secondBrowser, "User is already active");
         } finally {
             ApiSupport.request("PATCH", "/api/admin/users/" + id + "/activate",
@@ -628,23 +646,56 @@ public class AdminUiCaseSteps {
     }
 
     private void waitForBody(String text) {
-        wait.until(d -> d.findElement(By.tagName("body")).getText().contains(text));
+        waitForBody(driver, text);
     }
 
     private void waitForBody(WebDriver browser, String text) {
-        new WebDriverWait(browser, Duration.ofSeconds(10))
-                .until(d -> d.findElement(By.tagName("body")).getText().contains(text));
+        try {
+            new WebDriverWait(browser, Duration.ofSeconds(10))
+                    .until(d -> d.findElement(By.tagName("body")).getText().contains(text));
+        } catch (TimeoutException e) {
+            // a missing text is a failed check of the page, not a crash of the test
+            throw new AssertionError("The page did not show \"" + text + "\" within 10 seconds", e);
+        }
     }
 
     private void searchForUser(WebDriver browser, String username) {
         browser.findElement(By.id("search")).clear();
         browser.findElement(By.id("search")).sendKeys(username);
         browser.findElement(By.xpath("//button[normalize-space(.)='Search']")).click();
-        new WebDriverWait(browser, Duration.ofSeconds(10)).until(d ->
-                !d.findElements(By.xpath("//tr[.//*[normalize-space()='" + username + "']]")).isEmpty());
+        // wait for the search result itself: the unsearched list can already show the user and then redraw
+        new WebDriverWait(browser, Duration.ofSeconds(10)).until(d -> {
+            try {
+                if (!d.getCurrentUrl().toLowerCase().contains(username.toLowerCase())) {
+                    return false;
+                }
+                List<WebElement> rows = d.findElements(By.cssSelector("tbody tr"));
+                return !rows.isEmpty()
+                        && rows.stream().allMatch(row -> row.getText().toLowerCase().contains(username.toLowerCase()))
+                        && !d.findElements(By.xpath("//tr[.//*[normalize-space()='" + username + "']]")).isEmpty();
+            } catch (StaleElementReferenceException ignored) {
+                return false;
+            }
+        });
     }
 
-    private void assertAllSearchPagesMatchEmail(String emailPart) {
+    /** Clicks a button in the user's row; the list can redraw under the click, so find the row again if it does. */
+    private void clickUserButton(WebDriver browser, String username, String label) {
+        By button = By.xpath("//tr[.//*[normalize-space()='" + username + "']]//button[contains(.,'" + label + "')]");
+        for (int attempt = 1; ; attempt++) {
+            try {
+                new WebDriverWait(browser, Duration.ofSeconds(10))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions.elementToBeClickable(button)).click();
+                return;
+            } catch (StaleElementReferenceException stale) {
+                if (attempt == 3) {
+                    throw stale;
+                }
+            }
+        }
+    }
+
+    private void assertAllSearchPagesMatchEmail(String emailPart, List<String> expectedUsers) {
         List<String> matchingUsers = new ArrayList<>();
         while (true) {
             List<String> pageUsers = wait.until(d -> usernamesMatchingEmail(d, emailPart));
@@ -675,7 +726,7 @@ public class AdminUiCaseSteps {
                         && !firstUsername.equals(currentUsers.get(0));
             });
         }
-        assertTrue(matchingUsers.containsAll(List.of("nimal_01", "kamal_02")),
+        assertTrue(matchingUsers.containsAll(expectedUsers),
                 "Email search should find both matching test users across all pages");
     }
 
@@ -798,11 +849,52 @@ public class AdminUiCaseSteps {
                 .findFirst().orElseThrow(() -> new AssertionError("Test user not found: " + username));
     }
 
-    private Map<String, Object> findUserWithStatus(String status) {
-        var response = ApiSupport.request("GET", "/api/admin/users",
-                ApiSupport.adminToken(), Map.of("status", status, "size", 100), null);
-        List<Map<String, Object>> rows = response.jsonPath().getList("data.content");
-        return rows.get(0);
+    /** Registers a Client account that only this test uses. */
+    private String createOwnClient(String emailDomain) {
+        String username = "m05_" + randomLetters(8);
+        Map<String, Object> body = new java.util.LinkedHashMap<>();
+        body.put("fullName", "M05 Tester");
+        body.put("email", username + emailDomain);
+        body.put("username", username);
+        body.put("password", "Abcd1234");
+        body.put("confirmPassword", "Abcd1234");
+        // send the header the Client App sends, so the register bug (BUG-M01-001) does not change the account
+        var response = io.restassured.RestAssured.given()
+                .header("X-Requested-With", "XMLHttpRequest")
+                .contentType(io.restassured.http.ContentType.JSON).body(body)
+                .post(TestConfig.baseUrl() + "/api/client/public/auth/register");
+        assertEquals(201, response.statusCode(), "Could not register the test user: " + response.asString());
+        return username;
+    }
+
+    private long createCategory(String token, String name, Long parentId) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("name", name);
+        body.put("parentId", parentId);
+        var response = ApiSupport.request("POST", "/api/admin/categories", token, null, body);
+        assertEquals(201, response.statusCode(), "Could not create category " + name + ": " + response.asString());
+        return ((Number) response.jsonPath().get("data.id")).longValue();
+    }
+
+    private long createPlant(String token, String name, long categoryId) {
+        var response = ApiSupport.request("POST", "/api/admin/plants", token, null,
+                Map.of("name", name, "categoryId", categoryId, "price", 10.00, "quantity", 10));
+        assertEquals(201, response.statusCode(), "Could not create plant " + name + ": " + response.asString());
+        return ((Number) response.jsonPath().get("data.id")).longValue();
+    }
+
+    private void deleteQuietly(String token, String path, long id) {
+        if (id > 0) {
+            ApiSupport.request("DELETE", path + id, token, null, null);
+        }
+    }
+
+    private String randomLetters(int length) {
+        StringBuilder letters = new StringBuilder();
+        for (int i = 0; i < length; i++) {
+            letters.append((char) ('a' + java.util.concurrent.ThreadLocalRandom.current().nextInt(26)));
+        }
+        return letters.toString();
     }
 
     private void requireClientCredentials() {

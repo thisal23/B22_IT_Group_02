@@ -130,8 +130,13 @@ public class PlantFormPage {
         return driver.getCurrentUrl();
     }
 
+    /** Waits for the text to appear, then returns the page text; the caller's assertion reports a missing text. */
     public String waitForText(String expected) {
-        wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), expected));
+        try {
+            wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), expected));
+        } catch (org.openqa.selenium.TimeoutException ignored) {
+            // the caller asserts on the returned text, so a missing message is a failed check, not a crash
+        }
         return pageText();
     }
 

@@ -3,6 +3,7 @@
 Feature: Plant management pages
 
   @M03-UI-01
+  @known @BUG-M03-003 @issue-24
   Scenario: PM-UI-01 Verify the Admin sees the plant list with 10 plants per page, default Name ascending order, price at two decimals and Edit, Delete and Add Plant actions
     When I execute UI case "PM-UI-01"
 
@@ -19,6 +20,7 @@ Feature: Plant management pages
     When I execute UI case "PM-UI-04"
 
   @M03-UI-05
+  @known @BUG-M03-002 @issue-23
   Scenario: PM-UI-05 Verify the Low badge is shown when the quantity is below 5 and not shown at 5 or more
     When I execute UI case "PM-UI-05"
 

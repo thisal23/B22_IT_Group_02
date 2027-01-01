@@ -40,6 +40,13 @@ public class UiSteps {
         api.mainCategoriesOnly();
     }
 
+    public void noSubCategoriesInDatabase() {
+        int count = new group02.m03.api.PlantApi().subCategoryCount(context.token);
+        org.junit.jupiter.api.Assumptions.assumeTrue(count == 0,
+                "Skipped: needs a database with no sub-categories, this one has " + count
+                        + " (run it on a fresh database)");
+    }
+
     public void manyPlants(int count, String named, String price, int quantity) {
         api.manyPlants(count, named, price, quantity);
     }
@@ -217,35 +224,35 @@ public class UiSteps {
     }
 
     public void namesAscending() {
-        assertOrdered(new PlantListPage(context.driver).column("Name"), true, false);
+        eventually(() -> assertOrdered(new PlantListPage(context.driver).column("Name"), true, false));
     }
 
     public void namesDescending() {
-        assertOrdered(new PlantListPage(context.driver).column("Name"), false, false);
+        eventually(() -> assertOrdered(new PlantListPage(context.driver).column("Name"), false, false));
     }
 
     public void pricesAscending() {
-        assertOrdered(new PlantListPage(context.driver).column("Price"), true, true);
+        eventually(() -> assertOrdered(new PlantListPage(context.driver).column("Price"), true, true));
     }
 
     public void pricesDescending() {
-        assertOrdered(new PlantListPage(context.driver).column("Price"), false, true);
+        eventually(() -> assertOrdered(new PlantListPage(context.driver).column("Price"), false, true));
     }
 
     public void quantitiesAscending() {
-        assertOrdered(numbers(new PlantListPage(context.driver).column("Quantity")), true);
+        eventually(() -> assertOrdered(numbers(new PlantListPage(context.driver).column("Quantity")), true));
     }
 
     public void quantitiesDescending() {
-        assertOrdered(numbers(new PlantListPage(context.driver).column("Quantity")), false);
+        eventually(() -> assertOrdered(numbers(new PlantListPage(context.driver).column("Quantity")), false));
     }
 
     public void ascendingArrow(String column) {
-        assertTrue(isAscending(new PlantListPage(context.driver).headerState(column)), column);
+        eventually(() -> assertTrue(isAscending(new PlantListPage(context.driver).headerState(column)), column));
     }
 
     public void descendingArrow(String column) {
-        assertTrue(isDescending(new PlantListPage(context.driver).headerState(column)), column);
+        eventually(() -> assertTrue(isDescending(new PlantListPage(context.driver).headerState(column)), column));
     }
 
     public void arrowStaysOnName() {
@@ -306,7 +313,7 @@ public class UiSteps {
 
     public void pageShows(String text) {
         String page = new PlantFormPage(context.driver).waitForText(text);
-        assertTrue(page.contains(text), page);
+        assertTrue(page.contains(text), "Expected \"" + text + "\" on the page, but it shows: " + page);
     }
 
     public void listPageShows(String text) {
@@ -429,6 +436,27 @@ public class UiSteps {
 
     public void filterIsAll() {
         assertEquals("All", new PlantListPage(context.driver).selectedFilter());
+    }
+
+    /** The list redraws a moment after a sort click, so give the check a few seconds before it fails. */
+    private void eventually(Runnable check) {
+        long end = System.currentTimeMillis() + 5000;
+        while (true) {
+            try {
+                check.run();
+                return;
+            } catch (AssertionError | org.openqa.selenium.StaleElementReferenceException e) {
+                if (System.currentTimeMillis() > end) {
+                    throw e;
+                }
+                try {
+                    Thread.sleep(250);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
+            }
+        }
     }
 
     private String partOf(String name, boolean upperCase) {

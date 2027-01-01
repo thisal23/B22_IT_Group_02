@@ -1,6 +1,6 @@
 Feature: Admin UI test cases
 
-  @m05 @ui @m05-ui-01
+  @m05 @ui @m05-ui-01 @known @bug-004 @issue-25
   Scenario: M05-UI-01 Dashboard layout and summary cards show expected values
     When I execute UI case "M05-UI-01"
 

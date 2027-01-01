@@ -103,6 +103,13 @@ public class MyPurchasesPage {
 
     public void clickButton(String text) {
         By b = By.xpath("//*[self::button or self::a][normalize-space()='" + text + "']");
-        waitFor().until(ExpectedConditions.elementToBeClickable(b)).click();
+        try {
+            waitFor().until(ExpectedConditions.elementToBeClickable(b)).click();
+        } catch (TimeoutException e) {
+            // a missing button is a failed check of the page, not a crash of the test
+            String page = bodyText();
+            throw new AssertionError("The \"" + text + "\" button is not shown. Page starts with: "
+                    + page.substring(0, Math.min(300, page.length())), e);
+        }
     }
 }
