@@ -5,3 +5,6 @@ target/
 .project
 .settings/
 screenshots/
+# Allure command line, downloaded by mvn allure:serve / allure:report
+.allure/
+allure-results/
