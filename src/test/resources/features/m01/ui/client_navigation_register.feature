@@ -1,4 +1,4 @@
-@ui
+@m01 @ui
   Feature: Client App entry and registration
 
     @UI-M01-03

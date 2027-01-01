@@ -1,4 +1,4 @@
-@ui
+@m01 @ui
 Feature: Client purchases and access rules
 
   @UI-M01-12
@@ -36,7 +36,7 @@ Feature: Client purchases and access rules
     Given the Client has made 12 purchases
     And that Client is logged in
     When the Client opens the page "/client/purchases"
-    And the Client clicks the "<header>" column header <times> time(s)
+    And the Client clicks the "<header>" column header <times> times
     Then the page lists the purchases ordered by <field> <direction>
 
     Examples:

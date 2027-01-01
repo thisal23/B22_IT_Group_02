@@ -1,4 +1,4 @@
-@ui
+@m01 @ui
   Feature: Admin login
 
     Scenario: Admin login in with valid credentials

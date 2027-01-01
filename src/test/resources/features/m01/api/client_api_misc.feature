@@ -1,4 +1,4 @@
-@api
+@m01 @api
 Feature: Client API - unsupported methods, health, purchases and account details
 
   @API-M01-11

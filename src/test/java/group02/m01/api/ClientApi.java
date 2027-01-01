@@ -111,7 +111,11 @@ public class ClientApi {
 
     public static String registerAndLogin() {
         Map<String, Object> body = validBody();
-        expect(register(body), 201, "register client");
+        // Setup only: send the header the Client App sends, so the register bug (BUG-M01-001)
+        // does not break the login of the test accounts.
+        Response r = given().header("X-Requested-With", "XMLHttpRequest")
+                .contentType(ContentType.JSON).body(body).post(Config.API_URL + REGISTER);
+        expect(r, 201, "register client");
         Response login = login((String) body.get("username"), (String) body.get("password"));
         expect(login, 200, "client login at " + LOGIN);
         return login.jsonPath().getString("data.token");

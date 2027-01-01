@@ -1,7 +1,7 @@
-@api
+@m01 @api
 Feature: Client registration API
 
-  @API-M01-01
+  @API-M01-01 @known @BUG-M01-001
   Scenario: A Guest can register when all five fields are valid
     When a Guest registers through the API with valid details
     Then the API responds with status 201
@@ -9,7 +9,7 @@ Feature: Client registration API
     When the new account logs in and reads its own details
     Then the account role is "Client" and the status is "Active"
 
-  @API-M01-02
+  @API-M01-02 @known @BUG-M01-001
   Scenario: The extra role field is ignored
     When a Guest registers through the API with valid details plus the field "role" set to "Admin"
     Then the API responds with status 201

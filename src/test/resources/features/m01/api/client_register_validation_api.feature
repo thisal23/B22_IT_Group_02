@@ -1,4 +1,4 @@
-@api
+@m01 @api
 Feature: Client registration API validation
 
   @API-M01-06
