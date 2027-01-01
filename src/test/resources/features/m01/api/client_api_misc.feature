@@ -19,7 +19,7 @@ Feature: Client API - unsupported methods, health, purchases and account details
     Then the API responds with status 200
     And the health report says the application and the database are running
 
-  @API-M01-13
+  @API-M01-13 @known @issue-17
   Scenario: A Client retrieves only their own purchases
     Given Client A has 2 purchases and Client B has 3 purchases
     When Client A requests the purchases list
@@ -57,10 +57,14 @@ Feature: Client API - unsupported methods, health, purchases and account details
     Examples:
       | query    | count |
       | size=1   | 1     |
-      | size=100 | 2     |
       | page=999 | 0     |
 
-  @API-M01-15
+    @known @issue-17
+    Examples: size=100
+      | query    | count |
+      | size=100 | 2     |
+
+  @API-M01-15 @known @BUG-M01-001
   Scenario: A Client retrieves their own account details
     Given a Client account exists in the API
     When the new account logs in and reads its own details

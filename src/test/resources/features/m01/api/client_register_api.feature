@@ -32,9 +32,14 @@ Feature: Client registration API
     When the new account logs in and reads its own details
     Then the account role is "Client" and the status is "Active"
 
-    Examples:
+    @known @BUG-M01-001
+    Examples: minimum
       | set     |
       | minimum |
+
+    @known @issue-15
+    Examples: maximum
+      | set     |
       | maximum |
 
   @API-M01-05

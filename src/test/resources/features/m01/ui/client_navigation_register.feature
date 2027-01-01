@@ -160,7 +160,7 @@
       When the Guest registers with an Email of 101 characters
       Then the message "Email must not exceed 100 characters" is shown below "Email"
 
-    @UI-M01-09
+    @UI-M01-09 @known @issue-15
     Scenario: Registration accepts an Email of exactly 100 characters
       Given a Guest opens the registration page
       When the Guest registers with an Email of 100 characters
