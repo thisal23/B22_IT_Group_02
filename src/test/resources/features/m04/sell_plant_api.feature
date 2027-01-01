@@ -5,7 +5,7 @@ Feature: Selling a plant through the Admin API
     Given the admin has a valid token
     And the plant "Boston Fern" costs 12.50 and has 10 in stock
 
-  @M04-API-01 @API_SALES_ADMIN_01
+  @M04-API-01
   Scenario: Verify Admin receives 201 and the stock is reduced when creating a sale with a valid plant ID and quantity
     When the admin sells 3 "Boston Fern"
     Then the response is 201 "Sale completed successfully"
@@ -20,7 +20,7 @@ Feature: Selling a plant through the Admin API
     And the stock of "Boston Fern" is 7
     And the sale is the first one in the sales list
 
-  @M04-API-02 @API_SALES_ADMIN_02
+  @M04-API-02
   Scenario Outline: Verify Admin receives 201 when creating sales with boundary quantity and price values (<quantity> of <plant>)
     Given the plant "<plant>" costs <price> and has 5 in stock
     When the admin sells <quantity> "<plant>"
@@ -36,7 +36,7 @@ Feature: Selling a plant through the Admin API
       | Areca Palm     | 20.00    | 1        | 20.00    | 4          |
       | Max Price Fern | 10000.00 | 5        | 50000.00 | 0          |
 
-  @M04-API-02 @API_SALES_ADMIN_02
+  @M04-API-02
   Scenario: Verify Admin receives 201 when creating sales with boundary quantity and price values (all remaining stock)
     Given the plant "Areca Palm" costs 20.00 and has 5 in stock
     And the admin has sold 1 "Areca Palm"
@@ -47,7 +47,7 @@ Feature: Selling a plant through the Admin API
       | totalPrice | 80.00 |
     And the stock of "Areca Palm" is 0
 
-  @M04-API-02 @API_SALES_ADMIN_02
+  @M04-API-02
   Scenario: Verify Admin receives 201 when creating sales with boundary quantity and price values (quantity sent as text)
     Given the plant "Calathea" costs 8.00 and has 10 in stock
     When the admin sells 3 "Calathea" with the quantity as text
@@ -58,7 +58,7 @@ Feature: Selling a plant through the Admin API
       | totalPrice | 24.00 |
     And the stock of "Calathea" is 7
 
-  @M04-API-03 @API_SALES_ADMIN_03
+  @M04-API-03
   Scenario Outline: Verify Admin receives 400 with the correct quantity error when the quantity is 0, negative, a decimal or above the stock (quantity <quantity>)
     Given "Boston Fern" has 5 in stock
     When the admin tries to sell <quantity> "Boston Fern"
@@ -73,7 +73,7 @@ Feature: Selling a plant through the Admin API
       | 2.5      | Quantity must be a whole number |
       | 6        | Only 5 items available in stock |
 
-  @M04-API-04 @API_SALES_ADMIN_04
+  @M04-API-04
   Scenario: Verify Admin receives 400 with the correct field errors when the plant ID is missing, not a number or does not exist (empty body)
     Given the number of sales is known
     When the admin sends a sale without any details
@@ -84,7 +84,7 @@ Feature: Selling a plant through the Admin API
       | quantity | Quantity is required |
     And no sale is added
 
-  @M04-API-04 @API_SALES_ADMIN_04
+  @M04-API-04
   Scenario Outline: Verify Admin receives 400 with the correct field errors when the plant ID is missing, not a number or does not exist (plant ID "<plant id>")
     Given the number of sales is known
     When the admin tries to sell the plant with ID "<plant id>"
@@ -98,7 +98,7 @@ Feature: Selling a plant through the Admin API
       | abc      | Plant must be a valid plant ID |
       | 99999    | Plant not found                |
 
-  @M04-API-05 @API_SALES_ADMIN_05
+  @M04-API-05
   Scenario Outline: Verify Admin receives 409 "This plant is out of stock" when creating a sale for a plant with stock 0 (quantity <quantity>)
     Given the plant "Zero Stock Fern" costs 12.50 and has 0 in stock
     When the admin tries to sell <quantity> "Zero Stock Fern"
@@ -111,7 +111,7 @@ Feature: Selling a plant through the Admin API
       | 1        |
       | 5        |
 
-  @M04-API-06 @API_SALES_ADMIN_06
+  @M04-API-06
   Scenario: Verify Admin gets only one successful sale and stock never goes negative when five sales of the last unit are sent at once
     Given the plant "Last One" costs 12.50 and has 1 in stock
     When 5 sales of "Last One" are sent at the same time
@@ -120,7 +120,7 @@ Feature: Selling a plant through the Admin API
     And the stock of "Last One" is 0
     And "Last One" has 1 sale
 
-  @M04-API-07 @API_SALES_ADMIN_07
+  @M04-API-07
   Scenario: Verify Admin receives only in-stock plants sorted by name when requesting the in-stock plant list (plants with stock)
     Given the store also has these plants:
       | plant       | price | stock |
@@ -134,7 +134,7 @@ Feature: Selling a plant through the Admin API
       | Boston Fern (Stock: 10) |
       | Zinnia (Stock: 3)       |
 
-  @M04-API-07 @API_SALES_ADMIN_07
+  @M04-API-07
   Scenario: Verify Admin receives only in-stock plants sorted by name when requesting the in-stock plant list (after the last item is sold)
     Given the plant "Aloe Vera" costs 5.00 and has 1 in stock
     And the admin has sold 1 "Aloe Vera"
@@ -143,7 +143,7 @@ Feature: Selling a plant through the Admin API
       | label                   |
       | Boston Fern (Stock: 10) |
 
-  @M04-API-08 @API_SALES_ADMIN_08
+  @M04-API-08
   Scenario: Verify Admin sees the original unit price and total on an existing sale when the plant price is changed later (earlier sale)
     Given the plant "Price Fern" costs 10.00 and has 10 in stock
     And the admin has sold 2 "Price Fern"
@@ -153,7 +153,7 @@ Feature: Selling a plant through the Admin API
       | unitPrice  | 10.00 |
       | totalPrice | 20.00 |
 
-  @M04-API-08 @API_SALES_ADMIN_08
+  @M04-API-08
   Scenario: Verify Admin sees the original unit price and total on an existing sale when the plant price is changed later (new sale)
     Given the plant "Price Fern" costs 10.00 and has 10 in stock
     And the price of "Price Fern" changes to 15.00

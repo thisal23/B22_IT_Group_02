@@ -9,7 +9,7 @@ Feature: Viewing and deleting sales on the Sales page
       | Calathea    | 8.00  | 10    |
     And the admin is logged in
 
-  @M04-UI-07 @UI_SALES_ADMIN_07
+  @M04-UI-07
   Scenario: Verify Admin sees the required columns, newest sale first, 10 rows per page and the paging summary when opening the Sales list (columns and actions)
     Given these sales exist:
       | customer | plant       | quantity |
@@ -22,7 +22,7 @@ Feature: Viewing and deleting sales on the Sales page
     And every sale has a Delete button
     And the Sell Plant button is shown
 
-  @M04-UI-07 @UI_SALES_ADMIN_07
+  @M04-UI-07
   Scenario: Verify Admin sees the required columns, newest sale first, 10 rows per page and the paging summary when opening the Sales list (page 1)
     Given "Boston Fern" has 11 sales by the admin and a newer one by the client
     When the admin views the sales of these plants
@@ -33,19 +33,19 @@ Feature: Viewing and deleting sales on the Sales page
     And the summary is "Showing 1–10 of 12 sales"
     And the paging buttons are "Previous, 1, 2, Next"
 
-  @M04-UI-07 @UI_SALES_ADMIN_07
+  @M04-UI-07
   Scenario: Verify Admin sees the required columns, newest sale first, 10 rows per page and the paging summary when opening the Sales list (page 2)
     Given "Boston Fern" has 11 sales by the admin and a newer one by the client
     When the admin views page 2 of the sales of these plants
     Then the page shows 2 sales, newest first
     And the summary is "Showing 11–12 of 12 sales"
 
-  @M04-UI-08 @UI_SALES_ADMIN_08
+  @M04-UI-08
   Scenario: Verify Admin sees only matching sales when searching by a partial plant name or customer in any letter case (search box hint)
     When the admin opens the Sales page
     Then the search box hint is "Plant name or username"
 
-  @M04-UI-08 @UI_SALES_ADMIN_08
+  @M04-UI-08
   Scenario Outline: Verify Admin sees only matching sales when searching by a partial plant name or customer in any letter case (search "<text>")
     Given these sales exist:
       | customer | plant       | quantity |
@@ -63,7 +63,7 @@ Feature: Viewing and deleting sales on the Sales page
       | admin  | Search button | Areca Palm by Admin, Boston Fern by Admin |
       | USE    | Enter key     | Areca Palm by user                        |
 
-  @M04-UI-09 @UI_SALES_ADMIN_09
+  @M04-UI-09
   Scenario Outline: Verify Admin sees today's sales when the From date and the To date are both set to today (<day>)
     Given these sales exist:
       | customer | plant       | quantity |
@@ -77,19 +77,19 @@ Feature: Viewing and deleting sales on the Sales page
       | today     | Areca Palm by Admin, Boston Fern by Admin |
       | yesterday |                                           |
 
-  @M04-UI-10 @UI_SALES_ADMIN_10
+  @M04-UI-10
   Scenario: Verify Admin can delete a sale and the stock is restored when the delete confirmation is accepted (confirmation question)
     Given the client has bought 2 "Boston Fern"
     When the admin starts to delete the sale of "Boston Fern"
     Then the question is 'Are you sure you want to delete the sale of 2 × "Boston Fern" to user? The quantity will be returned to stock.'
 
-  @M04-UI-10 @UI_SALES_ADMIN_10
+  @M04-UI-10
   Scenario: Verify Admin can delete a sale and the stock is restored when the delete confirmation is accepted (cancel)
     Given the client has bought 2 "Boston Fern"
     When the admin cancels deleting the sale of "Boston Fern"
     Then the Sales page lists "Boston Fern by user"
 
-  @M04-UI-10 @UI_SALES_ADMIN_10 @known @BUG-M04-001
+  @M04-UI-10 @known @issue-3
   Scenario: Verify Admin can delete a sale and the stock is restored when the delete confirmation is accepted (delete)
     Given the client has bought 2 "Boston Fern"
     When the admin confirms deleting the sale of "Boston Fern"
@@ -98,7 +98,7 @@ Feature: Viewing and deleting sales on the Sales page
     And the client's My Purchases page does not show "Boston Fern"
     And the Plants page shows 10 "Boston Fern"
 
-  @M04-UI-11 @UI_SALES_ADMIN_11
+  @M04-UI-11
   Scenario: Verify Admin sees only sales of the selected customer type when filtering the Sales list by Admin or Client and the filter applies immediately (default filter)
     Given these sales exist:
       | customer  | plant       | quantity |
@@ -109,7 +109,7 @@ Feature: Viewing and deleting sales on the Sales page
     Then the customer type is "All"
     And the summary is "Showing 1–3 of 3 sales"
 
-  @M04-UI-11 @UI_SALES_ADMIN_11
+  @M04-UI-11
   Scenario Outline: Verify Admin sees only sales of the selected customer type when filtering the Sales list by Admin or Client and the filter applies immediately (<type>)
     Given these sales exist:
       | customer  | plant       | quantity |
@@ -126,14 +126,14 @@ Feature: Viewing and deleting sales on the Sales page
       | Admin        | Client | Boston Fern by Admin_m04, Boston Fern by user                       |
       | Client       | All    | Boston Fern by Admin_m04, Boston Fern by user, Boston Fern by Admin |
 
-  @M04-UI-12 @UI_SALES_ADMIN_12
+  @M04-UI-12
   Scenario: Verify Admin sees the date range error when the From date is after the To date
     Given the admin has sold 1 "Boston Fern"
     When the admin tries to filter the sales from "2026-11-25" to "2026-11-20"
     Then the Sold to error is '"Sold to" must be on or after "Sold from"'
     And the Sales page lists "Boston Fern by Admin"
 
-  @M04-UI-13 @UI_SALES_ADMIN_13
+  @M04-UI-13
   Scenario Outline: Verify Admin sees sales in the correct order when sorting by Plant name, Quantity, Total price or Sold date and that Reset restores the default order (<column> <direction>)
     Given these sales exist:
       | customer | plant       | quantity |
@@ -155,7 +155,7 @@ Feature: Viewing and deleting sales on the Sales page
       | Sold date   | ascending  | Areca Palm by Admin, Boston Fern by Admin, Calathea by Admin |
       | Sold date   | descending | Calathea by Admin, Boston Fern by Admin, Areca Palm by Admin |
 
-  @M04-UI-13 @UI_SALES_ADMIN_13
+  @M04-UI-13
   Scenario: Verify Admin sees sales in the correct order when sorting by Plant name, Quantity, Total price or Sold date and that Reset restores the default order (reset)
     Given these sales exist:
       | customer | plant       | quantity |
@@ -167,17 +167,17 @@ Feature: Viewing and deleting sales on the Sales page
     Then the arrow is on "Sold date" "descending"
     And the Sales page lists "Calathea by Admin, Boston Fern by Admin, Areca Palm by Admin"
 
-  @M04-UI-14 @UI_SALES_ADMIN_14
+  @M04-UI-14
   Scenario: Verify Admin sees "No sales found" when no sale matches the search or the date range and Reset restores the list (search)
     When the admin searches for "zzz" with the Search button
     Then the list is empty and says "No sales found"
 
-  @M04-UI-14 @UI_SALES_ADMIN_14
+  @M04-UI-14
   Scenario: Verify Admin sees "No sales found" when no sale matches the search or the date range and Reset restores the list (date range)
     When the admin filters the sales from "2030-01-01" to "2030-01-31"
     Then the list is empty and says "No sales found"
 
-  @M04-UI-14 @UI_SALES_ADMIN_14
+  @M04-UI-14
   Scenario Outline: Verify Admin sees "No sales found" when no sale matches the search or the date range and Reset restores the list (reset after <filter>)
     Given the admin has sold 1 "Boston Fern"
     And the list is empty because of <filter>

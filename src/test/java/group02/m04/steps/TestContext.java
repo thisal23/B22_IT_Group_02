@@ -30,8 +30,4 @@ public class TestContext {
         return AuthApi.loginAsClient(
                 Config.get("m04.admin.like.client.username"), Config.get("m04.admin.like.client.password"));
     }
-
-    public String idleClientToken() {
-        return AuthApi.loginAsClient(Config.get("m04.idle.client.username"), Config.get("m04.idle.client.password"));
-    }
 }

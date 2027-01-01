@@ -58,12 +58,17 @@ public class DataSteps {
         }
     }
 
-    @Given("{string} has {int} sales by the admin and a newer one by the client")
-    public void plantHasManySales(String plant, int count) {
-        data.changeStock(plant, count + 1);
+    @Given("{string} has {int} sales by the admin")
+    public void plantHasAdminSales(String plant, int count) {
         for (int i = 0; i < count; i++) {
             data.sell("Admin", plant, 1);
         }
+    }
+
+    @Given("{string} has {int} sales by the admin and a newer one by the client")
+    public void plantHasManySales(String plant, int count) {
+        data.changeStock(plant, count + 1);
+        plantHasAdminSales(plant, count);
         data.sell("user", plant, 1);
     }
 

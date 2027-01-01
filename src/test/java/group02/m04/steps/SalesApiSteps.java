@@ -24,11 +24,13 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 public class SalesApiSteps {
@@ -87,11 +89,7 @@ public class SalesApiSteps {
     public void sellAtTheSameTime(int count, String plant) {
         String token = ctx.adminToken();
         long plantId = data.plantId(plant);
-        List<CompletableFuture<Response>> requests = Stream
-                .generate(() -> CompletableFuture.supplyAsync(() -> SalesApi.sell(token, plantId, 1)))
-                .limit(count)
-                .toList();
-        ctx.responses = requests.stream().map(CompletableFuture::join).toList();
+        ctx.responses = sendTogether(count, () -> SalesApi.sell(token, plantId, 1));
     }
 
     @When("the admin asks for the plants in stock")
@@ -139,6 +137,15 @@ public class SalesApiSteps {
         ctx.response = SalesApi.delete(ctx.adminToken(), data.saleId(plant));
     }
 
+    @When("{int} requests to delete each sale of {string} are sent at the same time")
+    public void deleteAtTheSameTime(int count, String plant) {
+        String token = ctx.adminToken();
+        ctx.responses = new ArrayList<>();
+        for (long saleId : SalesApi.findIds(token, data.fullName(plant))) {
+            ctx.responses.addAll(sendTogether(count, () -> SalesApi.delete(token, saleId)));
+        }
+    }
+
     @When("^a guest without a token tries to (.+)$")
     public void guestTries(String action) {
         ctx.response = switch (action) {
@@ -164,11 +171,6 @@ public class SalesApiSteps {
             case "see the stock" -> PlantApi.getPlantsInStock(token);
             default -> throw new IllegalArgumentException("Unknown action: " + action);
         };
-    }
-
-    @When("another client who has bought nothing lists their purchases")
-    public void anotherClientListsPurchases() {
-        ctx.response = PurchaseApi.getMyPurchases(ctx.idleClientToken());
     }
 
     @Then("the response is {int} {string}")
@@ -248,6 +250,14 @@ public class SalesApiSteps {
         }
     }
 
+    @Then("{int} requests return {int} {string}")
+    public void requestsReturn(int count, int status, String message) {
+        long actual = ctx.responses.stream()
+                .filter(r -> r.statusCode() == status && message.equals(r.path("message")))
+                .count();
+        assertEquals(count, actual, "Requests with " + status + " " + message);
+    }
+
     @Then("the plants in stock are:")
     public void plantsInStockAre(DataTable table) {
         List<String> labels = ctx.response.then().statusCode(200).extract().path("data.label");
@@ -308,11 +318,12 @@ public class SalesApiSteps {
                 .body("data.content.id", not(hasItem((int) data.saleId(plant))));
     }
 
-    @Then("the purchase list is empty")
-    public void purchaseListIsEmpty() {
-        ctx.response.then().log().ifValidationFails()
-                .body("data.totalElements", equalTo(0))
-                .body("data.content", hasSize(0));
+    private static List<Response> sendTogether(int count, Supplier<Response> request) {
+        List<CompletableFuture<Response>> requests = Stream
+                .generate(() -> CompletableFuture.supplyAsync(request))
+                .limit(count)
+                .toList();
+        return requests.stream().map(CompletableFuture::join).toList();
     }
 
     private void checkFields(DataTable table, Map<String, Object> actual) {
