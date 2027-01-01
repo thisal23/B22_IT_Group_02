@@ -331,6 +331,9 @@ public class PlantUiCaseSteps {
 
     private void noSubCategories(UiSteps steps) {
         steps.anAdminToken();
+        // the message only shows when the whole database has no sub-categories; other members' tests create some,
+        // and we never delete their data, so on a shared database this case is skipped instead of run
+        steps.noSubCategoriesInDatabase();
         steps.mainCategoriesOnly();
         steps.openList();
         steps.openAdd();

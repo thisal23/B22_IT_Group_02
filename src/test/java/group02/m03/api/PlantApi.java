@@ -59,6 +59,15 @@ public class PlantApi {
         return authorized(token).get("/api/admin/plants/" + id);
     }
 
+    /** How many sub-categories the whole database has (the list behind the Plant Category dropdown). */
+    public int subCategoryCount(String token) {
+        Response response = authorized(token).get("/api/admin/categories/sub");
+        if (response.statusCode() != 200) {
+            throw new IllegalStateException("Could not read sub-categories: " + response.statusCode() + " " + response.asString());
+        }
+        return response.jsonPath().getList("data").size();
+    }
+
     public Response deletePlant(String token, int id) {
         return authorized(token).delete("/api/admin/plants/" + id);
     }
