@@ -8,7 +8,7 @@ Feature: Client purchases and access rules
     Then the Plant Catalog is displayed
     And the registration form is not displayed
 
-  @UI-M01-13
+  @UI-M01-13 @known @issue-17
   Scenario: A Client sees only their own purchases with the correct columns and two-decimal prices
     Given two Clients have made purchases
     And that Client is logged in
@@ -20,7 +20,7 @@ Feature: Client purchases and access rules
     And the other Client's plant is not listed
     And the Purchase Date of every row is shown like "26 Nov 2026, 09:42"
 
-  @UI-M01-14
+  @UI-M01-14 @known @issue-17
   Scenario: Purchases are shown newest first by default and are paged 10 per page
     Given the Client has made 12 purchases one after another
     And that Client is logged in
@@ -31,7 +31,7 @@ Feature: Client purchases and access rules
     Then the summary line shows "Showing 11–12 of 12 purchases"
     And the page lists the purchases ordered by date descending
 
-  @UI-M01-14
+  @UI-M01-14 @known @issue-17
   Scenario Outline: Purchases can be sorted by clicking a column header
     Given the Client has made 12 purchases
     And that Client is logged in
@@ -48,7 +48,7 @@ Feature: Client purchases and access rules
       | Total Price | 1     | total    | ascending  |
       | Total Price | 2     | total    | descending |
 
-  @UI-M01-15
+  @UI-M01-15 @known @issue-17
   Scenario: The empty message is shown when a Client has no purchases
     Given a new Client with no purchases exists
     And that Client is logged in
@@ -56,7 +56,7 @@ Feature: Client purchases and access rules
     Then the empty message "You have not made any purchases yet." is shown
     And a "Browse plants" button is shown
 
-  @UI-M01-15
+  @UI-M01-15 @known @issue-17
   Scenario: The Browse plants button opens the Plant Catalog
     Given a new Client with no purchases exists
     And that Client is logged in

@@ -55,7 +55,7 @@ Feature: Client registration API validation
       | thisal@test.c     | Please enter a valid email address     |
       | {a*92}@test.com   | Email must not exceed 100 characters   |
 
-  @API-M01-08
+  @API-M01-08 @known @issue-15
   Scenario: An email of exactly 100 characters is accepted
     When a Guest registers through the API with an email of 100 characters that has 91 characters before the @
     Then the API responds with status 201

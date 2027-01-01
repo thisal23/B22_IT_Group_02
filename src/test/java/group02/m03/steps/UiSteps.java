@@ -71,6 +71,22 @@ public class UiSteps {
         new PlantListPage(context.driver).searchAndEnter(keyword);
     }
 
+    /** Searches this test's own plant by part of its name (all but the last letter) in upper or lower case. */
+    public void searchPartialButton(String name, boolean upperCase) {
+        new PlantListPage(context.driver).searchAndClick(partOf(name, upperCase));
+    }
+
+    public void searchPartialEnter(String name, boolean upperCase) {
+        new PlantListPage(context.driver).searchAndEnter(partOf(name, upperCase));
+    }
+
+    public void plantIsGone(String name) {
+        PlantListPage list = new PlantListPage(context.driver);
+        list.searchAndClick(data.plant(name));
+        String page = list.waitForPageText("No plants found");
+        assertTrue(page.contains("No plants found"), page);
+    }
+
     public void reset() {
         new PlantListPage(context.driver).reset();
     }
@@ -294,7 +310,7 @@ public class UiSteps {
     }
 
     public void listPageShows(String text) {
-        String page = new PlantListPage(context.driver).pageText();
+        String page = new PlantListPage(context.driver).waitForPageText(text);
         assertTrue(page.contains(text), page);
     }
 
@@ -340,8 +356,10 @@ public class UiSteps {
     }
 
     public void notAddedAgain(String name) {
-        new PlantListPage(context.driver).searchAndClick(data.plant(name));
-        assertEquals(1, new PlantListPage(context.driver).rowCount());
+        PlantListPage list = new PlantListPage(context.driver);
+        list.open();
+        list.searchAndClick(data.plant(name));
+        assertEquals(1, list.waitForRowCount(1));
     }
 
     public void heading(String expected) {
@@ -411,6 +429,12 @@ public class UiSteps {
 
     public void filterIsAll() {
         assertEquals("All", new PlantListPage(context.driver).selectedFilter());
+    }
+
+    private String partOf(String name, boolean upperCase) {
+        String full = data.plant(name);
+        String part = full.substring(0, full.length() - 1);
+        return upperCase ? part.toUpperCase() : part.toLowerCase();
     }
 
     private String searchWord(String keyword) {
