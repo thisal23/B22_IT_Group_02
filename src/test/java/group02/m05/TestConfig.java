@@ -5,7 +5,7 @@ public final class TestConfig {
     }
 
     public static String baseUrl() {
-        return requiredSetting("app.baseUrl", "QA_BASE_URL");
+        return setting("app.baseUrl", "QA_BASE_URL", "http://localhost:8080");
     }
 
     public static String adminUsername() {
@@ -13,15 +13,15 @@ public final class TestConfig {
     }
 
     public static String adminPassword() {
-        return requiredSetting("qa.admin.password", "QA_ADMIN_PASSWORD");
+        return setting("qa.admin.password", "QA_ADMIN_PASSWORD", "Admin@123");
     }
 
     public static String clientUsername() {
-        return setting("qa.client.username", "QA_CLIENT_USERNAME", "");
+        return setting("qa.client.username", "QA_CLIENT_USERNAME", "user");
     }
 
     public static String clientPassword() {
-        return setting("qa.client.password", "QA_CLIENT_PASSWORD", "");
+        return setting("qa.client.password", "QA_CLIENT_PASSWORD", "User@123");
     }
 
     public static String targetUsername() {
