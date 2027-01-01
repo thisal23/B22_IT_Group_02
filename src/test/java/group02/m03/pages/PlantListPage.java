@@ -1,6 +1,6 @@
 package group02.m03.pages;
 
-import group02.m03.Config;
+import group02.m03.TestConfig;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
@@ -24,7 +24,7 @@ public class PlantListPage {
     }
 
     public void open() {
-        driver.get(Config.baseUrl() + "/admin/plants");
+        driver.get(TestConfig.baseUrl() + "/admin/plants");
         wait.until(ExpectedConditions.or(
                 ExpectedConditions.visibilityOfElementLocated(By.xpath("//*[contains(.,'Add Plant')]")),
                 ExpectedConditions.visibilityOfElementLocated(By.xpath("//*[contains(.,'No plants found')]"))));
@@ -240,6 +240,9 @@ public class PlantListPage {
     }
 
     private WebElement searchBox() {
+        if (!driver.findElements(By.id("search")).isEmpty()) {
+            return wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("search")));
+        }
         return wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(
                 "//input[@type='search' or @name='search' or contains(@placeholder,'Search') or contains(@aria-label,'Search')]")));
     }

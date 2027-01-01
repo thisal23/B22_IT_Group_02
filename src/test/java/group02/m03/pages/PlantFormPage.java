@@ -1,6 +1,6 @@
 package group02.m03.pages;
 
-import group02.m03.Config;
+import group02.m03.TestConfig;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -23,12 +23,12 @@ public class PlantFormPage {
     }
 
     public void openAdd() {
-        driver.get(Config.baseUrl() + "/admin/plants/add");
+        driver.get(TestConfig.baseUrl() + "/admin/plants/add");
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//*[contains(.,'Add Plant')]")));
     }
 
     public void openEdit(String id) {
-        driver.get(Config.baseUrl() + "/admin/plants/edit/" + id);
+        driver.get(TestConfig.baseUrl() + "/admin/plants/edit/" + id);
         wait.until(ExpectedConditions.or(
                 ExpectedConditions.visibilityOfElementLocated(By.xpath("//*[contains(.,'Plant not found')]")),
                 ExpectedConditions.visibilityOfElementLocated(By.xpath("//label[contains(.,'Plant Name')]"))));

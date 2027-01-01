@@ -9,7 +9,7 @@ import static io.cucumber.junit.platform.engine.Constants.GLUE_PROPERTY_NAME;
 
 @Suite
 @IncludeEngines("cucumber")
-@SelectClasspathResource("features")
-@ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "group02.m03")
-public class RunCucumberTest {
+@SelectClasspathResource("features/m03")
+@ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "group02.m03.steps")
+public class RunM03Test {
 }

@@ -1,6 +1,6 @@
 package group02.m03.api;
 
-import group02.m03.Config;
+import group02.m03.TestConfig;
 import group02.m03.TestContext;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
@@ -18,14 +18,14 @@ import static io.restassured.RestAssured.given;
 public class PlantApi {
 
     private final RequestSpecification spec = new RequestSpecBuilder()
-            .setBaseUri(Config.baseUrl())
+            .setBaseUri(TestConfig.baseUrl())
             .setContentType(ContentType.JSON)
             .build();
 
     public String login() {
         Map<String, String> body = new LinkedHashMap<>();
-        body.put("username", Config.adminUsername());
-        body.put("password", Config.adminPassword());
+        body.put("username", TestConfig.adminUsername());
+        body.put("password", TestConfig.adminPassword());
         Response response = given().spec(spec).body(body).post("/api/admin/auth/login");
         if (response.statusCode() != 200) {
             throw new IllegalStateException("Login failed: " + response.statusCode() + " " + response.asString());
