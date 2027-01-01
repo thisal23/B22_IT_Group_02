@@ -146,7 +146,7 @@ Feature: Listing and deleting sales through the Admin API
     When the admin deletes the sale of "Boston Fern"
     Then the response is 404 "Sale not found"
 
-  @M04-API-16 @known @BUG-M04-005
+  @M04-API-16 @known @issue-21
   Scenario: Verify Admin receives 404 for the repeated requests when the same sale is deleted by several requests at the same time
     Given "Boston Fern" has 10 sales by the admin
     When 5 requests to delete each sale of "Boston Fern" are sent at the same time
@@ -154,7 +154,7 @@ Feature: Listing and deleting sales through the Admin API
     But 40 requests return 404 "Sale not found"
     And the stock of "Boston Fern" is 10
 
-  @M04-API-17 @known @BUG-M04-004
+  @M04-API-17 @known @issue-16
   Scenario Outline: Verify Admin receives 200 when filtering the sales list by 29 February of a leap year (from "<from>" to "<to>")
     When the admin lists the sales sold from "<from>" to "<to>"
     Then the response is 200 "Sales retrieved successfully"
