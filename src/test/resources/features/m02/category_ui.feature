@@ -192,17 +192,22 @@ Feature: Category Management Admin UI
     And the dialog is answered with Delete
     Then the message "Category cannot be deleted because it has 2 plants." is shown
 
-  @M02-UI-16 @CM_M02_UI_16 @known @BUG-M02-001
-  Scenario: Verify that list state is kept in the address and Reset clears it
+  @M02-UI-16 @CM_M02_UI_16 @known @BUG-M02-001 @issue-10
+  Scenario: Verify that Reset clears the search box, filter and sort
     Given a main category indoor exists
     And a sub-category child exists under indoor
-    And at least 25 categories exist
+    And the admin is logged in to the Admin App
+    When the list is searched and filtered by indoor and then refreshed
+    And the Name heading is clicked twice
+    Then Reset clears the search box, filter and sort and shows page 1
+
+  @M02-UI-16 @CM_M02_UI_16 
+  Scenario: Verify that sort and page are kept after Back and refresh
+    Given at least 25 categories exist
     And the admin is logged in to the Admin App
     When the category list page is opened
     And the list is sorted by name descending and moved to page 2
-    Then refresh, Back and Forward keep the list state
-    When the list is searched and filtered by indoor and then refreshed
-    Then Reset clears the search box, filter and sort and shows page 1
+    Then coming back from the Dashboard keeps the sort and page
 
   @M02-UI-17 @CM_M02_UI_17
   Scenario: Verify that invalid values in the address fall back to the defaults

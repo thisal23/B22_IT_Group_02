@@ -389,6 +389,29 @@ public class UiSteps {
         assertTrue(list.selectedFilter().startsWith("All"), "Filter not cleared");
         ctx.eventually(() -> assertEquals("", list.searchValue(), "Search box not cleared by Reset"));
     }
+            @Then("coming back from the Dashboard keeps the sort and page")
+    public void backFromDashboard() {
+        ((org.openqa.selenium.JavascriptExecutor) ctx.driver())
+                .executeScript("window.scrollTo({top: 0, behavior: 'instant'});");
+        ctx.driver().findElements(org.openqa.selenium.By.linkText("Dashboard")).stream()
+                .filter(org.openqa.selenium.WebElement::isDisplayed)
+                .findFirst().orElseThrow().click();
+        ctx.eventually(() -> assertTrue(list.url().contains("/dashboard")));
+        list.back();
+        ctx.eventually(() -> {
+            assertEquals(savedUrl, list.url(), "Sort or page lost after Back");
+            assertTrue(list.summary().startsWith("Showing 11"), "Page 2 lost after Back");
+        });
+        list.refresh();
+        ctx.eventually(() -> assertTrue(list.summary().startsWith("Showing 11"), "Page 2 lost after refresh"));
+    }
+    @When("the Name heading is clicked twice")
+    public void nameTwice() {
+        list.clickHeading("Name");
+        ctx.eventually(() -> assertTrue(list.url().toLowerCase().contains("name")));
+        list.clickHeading("Name");
+        ctx.eventually(() -> assertTrue(list.url().contains("desc")));
+    }
 
     // UI-17
     @Then("page 999 in the address shows the last page")
