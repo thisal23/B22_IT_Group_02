@@ -50,7 +50,6 @@ public class ClientRegisterSteps {
 
     @When("the Guest registers a new account with valid details")
     public void registerValid() {
-        // unique every run, because usernames and emails must be unique (4-20 chars: letters, numbers, _)
         String unique = String.valueOf(System.currentTimeMillis() % 100000000L);
         String username = "reg_" + unique;                 // e.g. reg_41532987 (12 chars)
         register.fillForm("Auto Tester", username + "@test.com", username, "Abcd1234", "Abcd1234");

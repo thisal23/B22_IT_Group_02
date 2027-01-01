@@ -14,8 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class MyPurchasesSteps {
     private static final int PAGE_SIZE = 10;
-    // 12 purchases, in purchase order A..L. Quantities, prices and totals are all different,
-    // so every sort order differs from the others.
+
     private static final int[] QTY   = {5, 12, 3, 9, 1, 11, 7, 2, 10, 4, 8, 6};
     private static final int[] PRICE = {20, 15, 50, 5, 99, 8, 30, 60, 13, 46, 25, 70};
     private static final String LETTERS = "ABCDEFGHIJKL";
@@ -28,7 +27,7 @@ public class MyPurchasesSteps {
     private MyPurchasesPage purchases;
     private String username;
     private final String password = "Abcd1234";
-    private final List<Item> items = new ArrayList<>();   // the logged-in Client's purchases, in purchase order
+    private final List<Item> items = new ArrayList<>();
     private Item otherClientsItem;
     private int currentPage = 1;
 
@@ -39,7 +38,6 @@ public class MyPurchasesSteps {
         return purchases;
     }
 
-    // The 12-purchase data is built once per test run and shared by the read-only scenarios.
     private static String sharedUser;
     private static final List<Item> sharedItems = new ArrayList<>();
 
@@ -51,7 +49,6 @@ public class MyPurchasesSteps {
                 .as("Setup: Admin login should open the Dashboard").isTrue();
     }
 
-    /** Creates a main category and a sub-category as the Admin; returns the sub-category name. */
     private String adminCreatesSubCategory() {
         String main = "M" + TestData.digits(6);
         String sub = "S" + TestData.digits(6);
@@ -135,7 +132,6 @@ public class MyPurchasesSteps {
     @Given("a new Client with no purchases exists")
     public void newClientWithNoPurchases() { username = registerClientThroughThePage(); }
 
-    // ------------------------------------------------------------ Login and navigation
 
     @Given("that Client is logged in")
     public void thatClientIsLoggedIn() {
@@ -166,7 +162,6 @@ public class MyPurchasesSteps {
     @When("the Client clicks the {string} button")
     public void clickButton(String text) { purchases().clickButton(text); }
 
-    // ------------------------------------------------------------ Checks: own purchases and columns
 
     @Then("the purchases table has the columns {string}")
     public void tableColumns(String csv) {
@@ -203,15 +198,12 @@ public class MyPurchasesSteps {
 
     @Then("the Purchase Date of every row is shown like {string}")
     public void purchaseDateFormat(String example) {
-        // example: 26 Nov 2026, 09:42  (Sri Lanka time, 24-hour clock, no time zone)
         Pattern format = Pattern.compile("\\d{1,2} [A-Z][a-z]{2} \\d{4}, \\d{2}:\\d{2}");
         int col = purchases().headers().indexOf("Purchase Date");
         for (List<String> row : purchases().rows()) {
             assertThat(row.get(col)).as("Date in row " + row).matches(format);
         }
     }
-
-    // ------------------------------------------------------------ Checks: order and paging
 
     @Then("the summary line shows {string}")
     public void summaryLine(String text) {
@@ -223,7 +215,7 @@ public class MyPurchasesSteps {
     public void pageListsOrdered(String field, String direction) {
         purchases().waitUntilLoaded();
         Comparator<Item> order = switch (field) {
-            case "date"     -> Comparator.comparingInt(Item::index);       // purchase order = oldest first
+            case "date"     -> Comparator.comparingInt(Item::index);
             case "plant"    -> Comparator.comparing(Item::name, String.CASE_INSENSITIVE_ORDER);
             case "quantity" -> Comparator.comparingInt(Item::qty);
             case "total"    -> Comparator.comparingDouble(Item::total);
@@ -242,7 +234,6 @@ public class MyPurchasesSteps {
                 .containsExactlyElementsOf(expected);
     }
 
-    // ------------------------------------------------------------ Checks: empty state
 
     @Then("the empty message {string} is shown")
     public void emptyMessage(String message) {

@@ -13,18 +13,16 @@ import static io.restassured.RestAssured.given;
 
 public class ClientApi {
 
-    // Paths relative to /api.  From your test case sheet:
     static final String REGISTER   = "/client/public/auth/register";
     static final String ME         = "/client/me";
     static final String PURCHASES  = "/client/purchases";
     static final String CATEGORIES = "/admin/categories";
     static final String PLANTS     = "/admin/plants";
     static final String HEALTH     = "/health";
-    // Not in the sheet, CONFIRM in Swagger:
     static final String LOGIN       = "/client/public/auth/login";
     static final String ADMIN_LOGIN = "/admin/auth/login";
 
-    // ------------------------------------------------------------ Registration and login
+    // Registration and login
 
     /** A valid request body with values that are unique on every run. */
     public static Map<String, Object> validBody() {
@@ -41,12 +39,11 @@ public class ClientApi {
         return given().contentType(ContentType.JSON).body(body).post(Config.API_URL + REGISTER);
     }
 
-    /** Sends the body exactly as given, with the given Content-Type. */
+
     public static Response registerRaw(String contentType, String rawBody) {
         return given().contentType(contentType).body(rawBody).post(Config.API_URL + REGISTER);
     }
 
-    /** Any HTTP method on the register endpoint; body may be null (no body). */
     public static Response registerWithMethod(String method, Map<String, Object> body) {
         RequestSpecification spec = given();
         if (body != null) spec = spec.contentType(ContentType.JSON).body(body);
@@ -73,7 +70,6 @@ public class ClientApi {
         return given().auth().oauth2(token).get(url);
     }
 
-    // ------------------------------------------------------------ Setup helpers (fail with status and body)
 
     private static void expect(Response r, int status, String what) {
         if (r.statusCode() != status) {
@@ -113,7 +109,6 @@ public class ClientApi {
         return r.jsonPath().getInt("data.id");
     }
 
-    /** Registers a new Client and returns a login token for it. */
     public static String registerAndLogin() {
         Map<String, Object> body = validBody();
         expect(register(body), 201, "register client");

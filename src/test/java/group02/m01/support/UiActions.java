@@ -29,7 +29,6 @@ public class UiActions {
         e.sendKeys(text);
     }
 
-    /** Selects the option whose text equals the given text (spaces ignored); falls back to "contains". */
     public static void selectByText(WebDriver d, By by, String text) {
         WebElement el = waitFor(d).until(ExpectedConditions.visibilityOfElementLocated(by));
         Select select = new Select(el);
@@ -43,7 +42,6 @@ public class UiActions {
                 + select.getOptions().stream().map(o -> o.getText().trim()).toList());
     }
 
-    /** Waits until the page has left the "add" form; if it does not, reports what the page says. */
     public static void waitUntilSaved(WebDriver d, String what) {
         try {
             waitFor(d).until(x -> !x.getCurrentUrl().contains("/add"));

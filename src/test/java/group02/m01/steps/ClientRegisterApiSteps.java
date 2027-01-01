@@ -33,7 +33,8 @@ public class ClientRegisterApiSteps {
 
     private String why(Response r) { return "\nStatus: " + r.statusCode() + "\nBody: " + r.asString(); }
     private String existingUsername;
-    // ------------------------------------------------------------ Sending requests
+
+    // Sending requests
 
     @When("a Guest registers through the API with valid details")
     public void registerValid() {
@@ -101,7 +102,6 @@ public class ClientRegisterApiSteps {
         send();
     }
 
-    // ------------------------------------------------------------ Reading the new account (setup only)
 
     @When("the new account logs in and reads its own details")
     public void loginAndReadMe() {
@@ -113,7 +113,6 @@ public class ClientRegisterApiSteps {
         assertThat(meResponse.statusCode()).as("Setup: GET /client/me" + why(meResponse)).isEqualTo(200);
     }
 
-    // ------------------------------------------------------------ Checks
 
     @Then("the API responds with status {int}")
     public void status(int expected) {
@@ -131,7 +130,6 @@ public class ClientRegisterApiSteps {
     public void roleAndStatus(String role, String status) {
         assertThat(meResponse.jsonPath().getString("data.role"))
                 .as("data.role" + why(meResponse)).isEqualToIgnoringCase(role);
-        // A successful login already proves the account is Active (inactive accounts are rejected at login).
         String actual = meResponse.jsonPath().getString("data.status");
         if (actual != null) {
             assertThat(actual).as("data.status" + why(meResponse)).isEqualToIgnoringCase(status);
@@ -169,7 +167,6 @@ public class ClientRegisterApiSteps {
                 .as("errors." + field + why(response)).isEqualTo(message);
     }
 
-    // ------------------------------------------------------------ Data-driven rejection cases (06, 07, 08)
 
     /** "{omit}" removes the field from the request; "{A*51}" style tokens are expanded. */
     private void applyValue(String field, String value) {
@@ -201,7 +198,6 @@ public class ClientRegisterApiSteps {
         send();
     }
 
-    // ------------------------------------------------------------ Uniqueness and priority (09)
 
     @Given("a Client account exists in the API")
     public void accountExistsInApi() {
@@ -243,7 +239,6 @@ public class ClientRegisterApiSteps {
         send();
     }
 
-    // ------------------------------------------------------------ Malformed body and wrong Content-Type (10)
 
     @When("a Guest sends a registration request with malformed JSON")
     public void sendMalformedJson() {
@@ -261,7 +256,6 @@ public class ClientRegisterApiSteps {
         }
     }
 
-    // ------------------------------------------------------------ New checks
 
     @Then("the response is a failure")
     public void responseIsFailure() {
@@ -280,7 +274,6 @@ public class ClientRegisterApiSteps {
         assertThat(errors.keySet()).as("fields with an error" + why(response)).containsExactly(field);
     }
 
-    /** The rejected request must not have created an account: logging in with it must fail. */
     @Then("no account is created for that username")
     public void noAccountCreated() {
         Response login = ClientApi.login(text("username"), String.valueOf(body.get("password")));
@@ -291,7 +284,6 @@ public class ClientRegisterApiSteps {
 
     private String tokenA, plantX, plantY, plantZ;
 
-    // ------------------------------------------------------------ 11: unsupported methods
 
     @When("a Guest sends a {string} request to the register endpoint with no body")
     public void sendMethodNoBody(String method) {
@@ -304,12 +296,10 @@ public class ClientRegisterApiSteps {
         response = ClientApi.registerWithMethod(method, body);
     }
 
-    // ------------------------------------------------------------ 12: health
 
     @When("a Guest sends a health check request")
     public void sendHealth() { response = ClientApi.health(); }
 
-    /** The exact body is in Swagger; this checks the meaning: database mentioned, running word, no failure word. */
     @Then("the health report says the application and the database are running")
     public void healthIsUp() {
         String text = response.asString().toLowerCase();
@@ -321,7 +311,6 @@ public class ClientRegisterApiSteps {
                 .doesNotContainPattern("\\b(down|failed|failure|error|unavailable|disconnected)\\b");
     }
 
-    // ------------------------------------------------------------ 13 and 14: purchases
 
     @Given("Client A has 2 purchases and Client B has 3 purchases")
     public void clientsWithPurchases() {
@@ -362,7 +351,6 @@ public class ClientRegisterApiSteps {
         assertThat(response.jsonPath().getString("message")).as("message" + why(response)).contains(part);
     }
 
-    /** The list may be in data.content, data.items, data.records or directly in data. */
     @SuppressWarnings("unchecked")
     private List<Map<String, Object>> items() {
         for (String path : List.of("data.content", "data.items", "data.records", "data")) {
@@ -431,7 +419,7 @@ public class ClientRegisterApiSteps {
         for (Map<String, Object> item : items()) {
             String date = dateText(item);
             assertThat(date).as("purchase date in " + item).endsWith("Z");
-            Instant.parse(date);              // fails if it is not ISO 8601
+            Instant.parse(date);
         }
     }
 

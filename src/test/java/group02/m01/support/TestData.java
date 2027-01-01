@@ -6,7 +6,6 @@ public class TestData {
     private static final Random R = new Random();
     private static final String ALNUM = "abcdefghijklmnopqrstuvwxyz0123456789";
 
-    /** Random username of the exact length: letters and digits, starting with a letter. */
     public static String uniqueUsername(int length) {
         StringBuilder sb = new StringBuilder();
         sb.append((char) ('a' + R.nextInt(26)));
@@ -18,10 +17,8 @@ public class TestData {
         return "auto" + System.nanoTime() + "@test.com";
     }
 
-    /** Turns the token {sp} into a real space (Cucumber trims spaces in table cells). */
     public static String expand(String s) { return s.replace("{sp}", " "); }
 
-    /** Unique email of exactly this length, ending in @test.com. */
     public static String emailOfLength(int length) {
         String domain = "@test.com";                                   // 9 characters
         StringBuilder local = new StringBuilder("a" + System.nanoTime()); // unique prefix
